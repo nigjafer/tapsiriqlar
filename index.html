@@ -1,7 +1,12 @@
 <!DOCTYPE html>
-<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="az"><head>
+<script>
+// ===== YALNIZ BU İKİ SƏTRİ DOLDURUN (dırnaqların içinə yapışdırın) =====
+var SUPABASE_URL = "https://qhqmzrtkmxkxfjsltzwy.supabase.co";
+var SUPABASE_KEY = "sb_publishable_mcMaIs_G-vbIB44q2asKNA_VRmU-AMh";   // yalnız "sb_publishable_" ilə başlayan açar. Secret açarı bura YAZMAYIN.
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tapşırıqlar</title>
-<meta name="claude:search" content="Sadə tapşırıq siyahısı: tick qoymaq, yeni tapşırıq əlavə etmək, vacib işarələmək, axtarış, Excel-dən yükləmək və Excel-ə saxlamaq. A simple to-do checklist in Azerbaijani with a segmented progress bar, filters and Excel import and export. Teal header with yellow accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&display=swap">
 <style>
@@ -25,6 +30,7 @@ li input[type=checkbox]{width:26px;height:26px;margin:auto;accent-color:var(--ma
 li .n{display:block;font:inherit;font-weight:500;color:inherit;width:100%;border:1px solid transparent;border-radius:6px;background:none;padding:8px 6px;resize:none;overflow:hidden;field-sizing:content}li .n:hover{border-color:var(--line)}li.d .n{text-decoration:line-through;color:var(--mute)}
 .m{font-size:14px;color:var(--mute);text-align:right;padding-right:6px}.m b{font-weight:600;color:var(--red)}
 .i{width:44px;height:44px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--mute)}.i:hover{color:var(--ink)}.i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.s[aria-pressed=true]{color:light-dark(#9a6b00,#f5cf2e)}.s[aria-pressed=true] svg{fill:var(--acc)}
+#warn{background:var(--acc);color:#1b1600;padding:12px 0;font-weight:500}
 #none{padding:36px 0;text-align:center;color:var(--mute);border-bottom:1px solid var(--line)}
 #drop{margin-block:26px 14px;padding:22px;border:2px dashed light-dark(#8fa5a8,#4b6167);border-radius:8px;background:var(--soft);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}#drop.on{border-color:var(--main);background:color-mix(in srgb,var(--main) 16%,var(--bg))}#drop div:first-child{flex:1 1 280px}#drop p{margin:2px 0 0;font-size:14px;color:var(--mute)}#drop div:last-child{display:flex;flex-wrap:wrap;gap:10px}
 footer{font-size:14px;color:var(--mute);padding-bottom:80px}
@@ -32,26 +38,67 @@ footer{font-size:14px;color:var(--mute);padding-bottom:80px}
 @media(max-width:680px){#add{grid-template-columns:repeat(2,minmax(0,1fr))}#add label:first-child,#add .b{grid-column:1/-1}.f{width:100%}.f button{flex:1}li{grid-template-columns:40px minmax(0,1fr) 40px 40px}.m{grid-area:2/2;text-align:left;padding-left:7px}.m:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
+<div id="warn" role="alert" hidden><div class="w"></div></div>
 <header><div class="w"><h1>Tapşırıqlar</h1><div id="num"></div><p id="msg"></p><div id="pct"></div><div id="seg" aria-hidden="true"></div></div></header>
 <main class="w">
 <form id="add"><label>Yeni tapşırıq<input id="n" required maxlength="200" placeholder="Nə etmək lazımdır?"></label><label>Məsul şəxs<input id="p" maxlength="80"></label><label>Son tarix<input id="d" type="date"></label><button class="b p">Əlavə et</button></form>
 <div class="t"><input id="q" type="search" placeholder="Axtar…" aria-label="Axtarış"><div class="f" role="group" aria-label="Göstər"><button data-f="all">Hamısı</button><button data-f="open">Qalan</button><button data-f="done">Hazır</button><button data-f="star">Vacib</button></div></div>
 <ul id="list"></ul><div id="none" hidden></div>
 <div id="drop"><div><b>Excel faylını bura atın</b><p>Sütunlar: Tapşırıq, Məsul şəxs, Son tarix, Hazır, Vacib. Yalnız birinci sütun olsa da kifayətdir.</p></div><div><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden><button class="b p" id="up">Excel yüklə</button><button class="b" id="down">Excel-ə saxla</button></div></div>
-<footer>İlk açılışdakı tapşırıqlar nümunədir. Dəyişikliklər yalnız bu brauzerdə saxlanılır. <button class="b" id="clr" style="min-height:36px;padding:3px 12px">Hazır olanları sil</button></footer>
+<footer><span id="stat"></span> <button class="b" id="clr" style="min-height:36px;padding:3px 12px">Hazır olanları sil</button></footer>
 </main><div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY="tapsiriqlar_v1",C=["Tapşırıq","Məsul şəxs","Son tarix","Hazır","Vacib"];
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),low=s=>String(s??"").trim().toLocaleLowerCase("az");
+const uid=()=>crypto.randomUUID(),low=s=>String(s??"").trim().toLocaleLowerCase("az");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},dmy=s=>s?s.split("-").reverse().join("."):"";
-const mk=(n,p="",d="",done=false,star=false)=>({id:uid(),n,p,d,done,star});
-let T,f="all",tm;
-try{T=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!Array.isArray(T))T=[mk("Hesabatı hazırla","Aysel",plus(1),false,true),mk("İclasın vaxtını təsdiqlə","Murad",plus(0),true),mk("Yeni avadanlıq siyahısını yoxla","Leyla",plus(4)),mk("Müqavilələri arxivə yerləşdir","Murad",plus(-2)),mk("Təlim üçün otaq ayır","Aysel",plus(7),true)];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){toast("Brauzer yadda saxlaya bilmədi, Excel-ə saxlayın")}};
+let seq=0;const mk=(n,p="",d="",done=false,star=false)=>({id:uid(),n,p:p.slice(0,80),d,done,star,ord:Date.now()-(seq++%1000)/1000});
+let T=[],f="all",tm;
+const demo=()=>[mk("Hesabatı hazırla","Aysel",plus(1),false,true),mk("İclasın vaxtını təsdiqlə","Murad",plus(0),true),mk("Yeni avadanlıq siyahısını yoxla","Leyla",plus(4)),mk("Müqavilələri arxivə yerləşdir","Murad",plus(-2)),mk("Təlim üçün otaq ayır","Aysel",plus(7),true)];
+// ---- ortaq baza ----
+let db=null,busy=0,dirty=false;
+const warn=m=>{$("warn").hidden=!m;$("warn").firstElementChild.textContent=m||""};
+const row=t=>({...t,d:t.d||null}),sort=()=>T.sort((a,b)=>b.ord-a.ord);
+const keep=()=>{if(!db)try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){toast("Brauzer yadda saxlaya bilmədi")}};
+async function send(q){ // dəyişikliyi bazaya göndər
+  if(!db)return keep();
+  busy++;let bad;try{bad=(await q()).error}catch(e){bad=e}busy--;
+  if(bad){toast("Yadda saxlanmadı, yenidən cəhd edin");dirty=true}
+  if(dirty)pull();
+}
+const up=(t,c)=>{Object.assign(t,c);return send(()=>db.from("tasks").update(c).eq("id",t.id))};
+function swap(add,rem){ // sətirləri əlavə et / sil
+  const ids=rem.map(t=>t.id);T=T.filter(t=>!ids.includes(t.id)).concat(add);sort();draw();
+  if(!db)return keep();
+  if(ids.length)send(async()=>{for(let i=0;i<ids.length;i+=100){const r=await db.from("tasks").delete().in("id",ids.slice(i,i+100));if(r.error)return r}return{}});
+  if(add.length)send(()=>db.from("tasks").insert(add.map(row)));
+}
+let pulling=false;
+async function pull(){
+  if(pulling||busy||document.activeElement?.classList.contains("n")){dirty=true;return} // yazarkən siyahını tərpətmə
+  pulling=true;dirty=false;let r;try{r=await db.from("tasks").select("*").order("ord",{ascending:false}).limit(1000)}catch(e){r={error:e}}pulling=false;
+  if(r.error){warn(r.error.code==="PGRST205"||r.error.code==="42P01"?"Bazada cədvəl tapılmadı. baza.sql kodunu Supabase-də işə salın.":"Bazaya qoşulmaq olmadı. Ünvanı, açarı və interneti yoxlayın.");$("stat").textContent="Ortaq bazaya qoşulmayıb.";return}
+  warn("");$("stat").textContent="Ortaq siyahı: dəyişiklikləri linki açan hər kəs görür.";
+  if(busy||dirty){dirty=true;return}
+  const N=r.data.map(t=>({...t,d:t.d||""}));if(JSON.stringify(N)===JSON.stringify(T))return;
+  const a=document.activeElement,id=a?.closest?.("li")?.dataset.id,c=a?.className,tg=a?.tagName;T=N;draw();
+  if(id){const l=document.querySelector(`li[data-id="${id}"]`);l&&[...l.querySelectorAll(tg)].find(x=>x.className===c)?.focus()}
+}
+function connect(){
+  let u=String(SUPABASE_URL).trim(),k=String(SUPABASE_KEY).trim();
+  const local=m=>{try{T=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Array.isArray(T))T=demo();$("stat").textContent="Dəyişikliklər yalnız bu brauzerdə saxlanılır.";warn(m)};
+  if(!u||!k)return local("Ortaq baza qoşulmayıb: faylın əvvəlində SUPABASE_URL və SUPABASE_KEY sətirlərini doldurun.");
+  let role="";try{role=JSON.parse(atob(k.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).role}catch(e){}
+  if(k.startsWith("sb_secret_")||role==="service_role")return local("Bu, gizli (secret) açardır və hamıya görünür. Onu Supabase-də dərhal ləğv edin və buraya publishable açarı yazın.");
+  try{u=new URL(u).origin}catch(e){return local("SUPABASE_URL düzgün deyil. O, https:// ilə başlamalıdır.")}
+  if(!window.supabase)return local("Baza modulu yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.");
+  db=supabase.createClient(u,k,{auth:{persistSession:false}});$("stat").textContent="Qoşulur…";pull();setTimeout(()=>{if($("stat").textContent==="Qoşulur…")warn("Bazaya qoşulmaq olmadı. Ünvanı, açarı və interneti yoxlayın.")},7000);
+  db.channel("tasks").on("postgres_changes",{event:"*",schema:"public",table:"tasks"},()=>pull()).subscribe();
+  setInterval(()=>{if(!document.hidden)pull()},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+}
 const star='<svg viewBox="0 0 24 24"><path d="M12 17.75l-6.17 3.25 1.18-6.87-5-4.87 6.9-1L12 2l3.09 6.26 6.9 1-5 4.87 1.18 6.87z"/></svg>',bin='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
 function head(){
   const k=T.filter(t=>t.done).length,n=T.length;
@@ -68,17 +115,18 @@ function draw(){
 }
 const fit=()=>{if(!CSS.supports("field-sizing","content"))document.querySelectorAll("li .n").forEach(e=>{e.style.height="auto";e.style.height=e.scrollHeight+2+"px"})};addEventListener("resize",()=>fit());
 function toast(m,undo){const e=$("toast");e.innerHTML=`<span>${esc(m)}</span>`+(undo?"<button>Geri al</button>":"");e.hidden=false;if(undo)e.querySelector("button").onclick=()=>{undo();e.hidden=true};clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,undo?8000:4000)}
-function change(m,next){const old=T;T=next;save();draw();toast(m,()=>{T=old;save();draw()})}
+function change(m,add,rem){swap(add,rem);toast(m,()=>swap(rem,add))}
 const of=e=>{const l=e.target.closest("li");return l&&T.find(t=>t.id===l.dataset.id)};
 $("list").addEventListener("change",e=>{const t=of(e);if(!t)return;
-  if(e.target.type==="checkbox"){t.done=e.target.checked;save();const l=e.target.closest("li");l.classList.toggle("d",t.done);l.querySelector(".m").innerHTML=meta(t);head();if(f==="open"||f==="done")setTimeout(draw,250)}
-  else{const v=e.target.value.replace(/\s+/g," ").trim();if(v){t.n=v;save()}else e.target.value=t.n}});
+  if(e.target.type==="checkbox"){up(t,{done:e.target.checked});const l=e.target.closest("li");l.classList.toggle("d",t.done);l.querySelector(".m").innerHTML=meta(t);head();if(f==="open"||f==="done")setTimeout(draw,250)}
+  else{const v=e.target.value.replace(/\s+/g," ").trim();if(v&&v!==t.n)up(t,{n:v});else e.target.value=t.n}});
+$("list").addEventListener("focusout",()=>setTimeout(()=>{if(dirty&&db)pull()},50));
 $("list").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("n")){e.preventDefault();e.target.blur()}});
 $("list").addEventListener("click",e=>{const b=e.target.closest("button"),t=b&&of(e);if(!t)return;
-  if(b.classList.contains("s")){t.star=!t.star;save();b.setAttribute("aria-pressed",t.star);if(f==="star")draw()}else change("Tapşırıq silindi",T.filter(x=>x!==t))});
-$("add").onsubmit=e=>{e.preventDefault();const n=$("n").value.trim();if(!n)return;T=[mk(n,$("p").value.trim(),$("d").value),...T];save();e.target.reset();f="all";$("q").value="";draw();$("n").focus()};
+  if(b.classList.contains("s")){up(t,{star:!t.star});b.setAttribute("aria-pressed",t.star);if(f==="star")draw()}else change("Tapşırıq silindi",[],[t])});
+$("add").onsubmit=e=>{e.preventDefault();const n=$("n").value.trim();if(!n)return;const t=mk(n,$("p").value.trim(),$("d").value);e.target.reset();f="all";$("q").value="";swap([t],[]);$("n").focus()};
 $("q").oninput=draw;document.querySelector(".f").onclick=e=>{if(e.target.dataset.f){f=e.target.dataset.f;draw()}};
-$("clr").onclick=()=>{const k=T.filter(t=>t.done).length;k?change(k+" tapşırıq silindi",T.filter(t=>!t.done)):toast("Hazır tapşırıq yoxdur")};
+$("clr").onclick=()=>{const D=T.filter(t=>t.done);D.length?change(D.length+" tapşırıq silindi",[],D):toast("Hazır tapşırıq yoxdur")};
 // ---- Excel ----
 const yes=v=>v===true||["1","x","+","✓","bəli","beli","hə","hazır","hazir","true","yes","vacib"].includes(low(v));
 function day(v){if(v instanceof Date)return iso(new Date(+v+432e5));v=String(v??"").trim();const m=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(v);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:/^\d{4}-\d\d-\d\d/.test(v)?v.slice(0,10):""}
@@ -88,19 +136,16 @@ async function load(file){
     const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:"array",cellDates:true}),R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",blankrows:false});
     const h=(R[0]||[]).map(low),ix=C.map(c=>h.indexOf(low(c))),has=ix[0]>=0,g=(r,i)=>has&&ix[i]>=0?r[ix[i]]:"";
     const N=R.slice(has?1:0).map(r=>mk(String(has?r[ix[0]]:r[0]??"").trim().slice(0,200),String(g(r,1)).trim(),day(g(r,2)),yes(g(r,3)),yes(g(r,4)))).filter(t=>t.n);
-    if(!N.length)return toast("Faylda tapşırıq tapılmadı");f="all";$("q").value="";change(N.length+" tapşırıq yükləndi",[...N,...T]);
+    if(!N.length)return toast("Faylda tapşırıq tapılmadı");f="all";$("q").value="";change(N.length+" tapşırıq yükləndi",N,[]);
   }catch(e){toast("Fayl oxunmadı, Excel faylı olduğunu yoxlayın")}
 }
 $("up").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=""};
 const dz=$("drop");addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("on")});addEventListener("dragleave",e=>{if(!e.relatedTarget)dz.classList.remove("on")});addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
-const dl=window.claude?.use?Promise.resolve(claude.use("downloads")).catch(()=>null):null;dl?.then(d=>{if(!d)$("down").hidden=true});
 $("down").onclick=async()=>{
   if(!window.XLSX)return toast("Excel modulu yüklənmədi, interneti yoxlayın");
   const ws=XLSX.utils.aoa_to_sheet([C,...T.map(t=>[t.n,t.p,dmy(t.d),t.done?"Bəli":"",t.star?"Bəli":""])]);ws["!cols"]=[44,20,14,10,10].map(wch=>({wch}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Tapşırıqlar");
-  if(!dl)return XLSX.writeFile(wb,"tapsiriqlar.xlsx");
-  try{await (await dl)?.save({filename:"tapsiriqlar.xlsx",data:new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})})}catch(e){toast("Fayl saxlanmadı")}
+  XLSX.writeFile(wb,"tapsiriqlar.xlsx");
 };
-const hot=window.claude?.hot,F=["n","p","d","q"];hot?.snapshot?.(()=>({f,v:F.map(i=>$(i).value)}));
-const go=d=>{if(d?.v){f=d.f;F.forEach((i,k)=>$(i).value=d.v[k])}draw()};hot?.ready?hot.ready(go):go(hot?.data);
+connect();draw();
 }
 </script></body></html>
