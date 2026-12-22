@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tapşırıqlar</title>
+<meta name="claude:search" content="Sadə tapşırıq siyahısı: tick qoymaq, yeni tapşırıq əlavə etmək, vacib işarələmək, axtarış, Excel-dən yükləmək və Excel-ə saxlamaq. A simple to-do checklist in Azerbaijani with a segmented progress bar, filters and Excel import and export. Teal header with yellow accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&display=swap">
+<style>
+/* RƏNGLƏR: dəyişmək üçün yalnız bu üç sətir */
+:root{color-scheme:light dark;--band:light-dark(#0b4a57,#0d3b46);--acc:#f5cf2e;--main:light-dark(#0e6574,#1a8493);
+--bg:light-dark(#fff,#10191c);--ink:light-dark(#13201f,#e8efee);--mute:light-dark(#5a6a6c,#9fb0b3);--line:light-dark(#d9e2e2,#2a3a3f);--soft:light-dark(#eef4f3,#18262a);--red:light-dark(#b01f16,#ff9088)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.w{max-width:860px;margin:auto;padding-inline:max(3vw,16px)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #2aa3b8;outline-offset:2px}
+input:not([type=checkbox]):not([type=file]){min-height:44px;padding:8px 12px;border:1px solid light-dark(#a7b6b8,#48595e);border-radius:6px;background:var(--bg);width:100%}
+.b{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:500}.b:hover{border-color:var(--main)}.b.p{background:var(--main);border-color:var(--main);color:#fff}
+header{background:var(--band);color:#fff;padding-block:28px 26px}header .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:end}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}#num{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;color:var(--acc)}
+#msg{margin:0;color:#d5e6e9}#pct{text-align:right;color:#d5e6e9}#seg{grid-column:1/-1;display:flex;gap:3px;height:18px;margin-top:14px}#seg i{flex:1;background:#ffffff2e;border-radius:3px;transition:background .25s}#seg i.on{background:var(--acc)}
+#add{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) 160px auto;gap:10px;align-items:end;padding-block:22px}#add label{font-size:14px;font-weight:500;display:grid;gap:4px}
+.t{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:14px}.t #q{flex:1 1 180px;width:auto}.f{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.f button{border:0;background:none;min-height:42px;padding:6px 14px}.f button+button{border-left:1px solid var(--line)}.f [aria-pressed=true]{background:var(--main);color:#fff}
+ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px 44px;gap:0 6px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}li:hover{background:var(--soft)}
+li input[type=checkbox]{width:26px;height:26px;margin:auto;accent-color:var(--main);cursor:pointer}
+li .n{display:block;font:inherit;font-weight:500;color:inherit;width:100%;border:1px solid transparent;border-radius:6px;background:none;padding:8px 6px;resize:none;overflow:hidden;field-sizing:content}li .n:hover{border-color:var(--line)}li.d .n{text-decoration:line-through;color:var(--mute)}
+.m{font-size:14px;color:var(--mute);text-align:right;padding-right:6px}.m b{font-weight:600;color:var(--red)}
+.i{width:44px;height:44px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:var(--mute)}.i:hover{color:var(--ink)}.i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.s[aria-pressed=true]{color:light-dark(#9a6b00,#f5cf2e)}.s[aria-pressed=true] svg{fill:var(--acc)}
+#none{padding:36px 0;text-align:center;color:var(--mute);border-bottom:1px solid var(--line)}
+#drop{margin-block:26px 14px;padding:22px;border:2px dashed light-dark(#8fa5a8,#4b6167);border-radius:8px;background:var(--soft);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}#drop.on{border-color:var(--main);background:color-mix(in srgb,var(--main) 16%,var(--bg))}#drop div:first-child{flex:1 1 280px}#drop p{margin:2px 0 0;font-size:14px;color:var(--mute)}#drop div:last-child{display:flex;flex-wrap:wrap;gap:10px}
+footer{font-size:14px;color:var(--mute);padding-bottom:80px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#12191c;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:8px 18px;display:flex;gap:16px;align-items:center;min-height:48px;width:max-content;max-width:92vw}#toast button{border:0;background:none;color:var(--acc);font-weight:600;min-height:36px;white-space:nowrap}
+@media(max-width:680px){#add{grid-template-columns:repeat(2,minmax(0,1fr))}#add label:first-child,#add .b{grid-column:1/-1}.f{width:100%}.f button{flex:1}li{grid-template-columns:40px minmax(0,1fr) 40px 40px}.m{grid-area:2/2;text-align:left;padding-left:7px}.m:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w"><h1>Tapşırıqlar</h1><div id="num"></div><p id="msg"></p><div id="pct"></div><div id="seg" aria-hidden="true"></div></div></header>
+<main class="w">
+<form id="add"><label>Yeni tapşırıq<input id="n" required maxlength="200" placeholder="Nə etmək lazımdır?"></label><label>Məsul şəxs<input id="p" maxlength="80"></label><label>Son tarix<input id="d" type="date"></label><button class="b p">Əlavə et</button></form>
+<div class="t"><input id="q" type="search" placeholder="Axtar…" aria-label="Axtarış"><div class="f" role="group" aria-label="Göstər"><button data-f="all">Hamısı</button><button data-f="open">Qalan</button><button data-f="done">Hazır</button><button data-f="star">Vacib</button></div></div>
+<ul id="list"></ul><div id="none" hidden></div>
+<div id="drop"><div><b>Excel faylını bura atın</b><p>Sütunlar: Tapşırıq, Məsul şəxs, Son tarix, Hazır, Vacib. Yalnız birinci sütun olsa da kifayətdir.</p></div><div><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden><button class="b p" id="up">Excel yüklə</button><button class="b" id="down">Excel-ə saxla</button></div></div>
+<footer>İlk açılışdakı tapşırıqlar nümunədir. Dəyişikliklər yalnız bu brauzerdə saxlanılır. <button class="b" id="clr" style="min-height:36px;padding:3px 12px">Hazır olanları sil</button></footer>
+</main><div id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY="tapsiriqlar_v1",C=["Tapşırıq","Məsul şəxs","Son tarix","Hazır","Vacib"];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),low=s=>String(s??"").trim().toLocaleLowerCase("az");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)},dmy=s=>s?s.split("-").reverse().join("."):"";
+const mk=(n,p="",d="",done=false,star=false)=>({id:uid(),n,p,d,done,star});
+let T,f="all",tm;
+try{T=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(T))T=[mk("Hesabatı hazırla","Aysel",plus(1),false,true),mk("İclasın vaxtını təsdiqlə","Murad",plus(0),true),mk("Yeni avadanlıq siyahısını yoxla","Leyla",plus(4)),mk("Müqavilələri arxivə yerləşdir","Murad",plus(-2)),mk("Təlim üçün otaq ayır","Aysel",plus(7),true)];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){toast("Brauzer yadda saxlaya bilmədi, Excel-ə saxlayın")}};
+const star='<svg viewBox="0 0 24 24"><path d="M12 17.75l-6.17 3.25 1.18-6.87-5-4.87 6.9-1L12 2l3.09 6.26 6.9 1-5 4.87 1.18 6.87z"/></svg>',bin='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>';
+function head(){
+  const k=T.filter(t=>t.done).length,n=T.length;
+  $("num").textContent=k+"/"+n;$("pct").textContent=n?Math.round(k/n*100)+"%":"";
+  $("msg").textContent=!n?"Siyahı boşdur":k===n?"Hamısı hazırdır!":(n-k)+" tapşırıq qalıb";
+  $("seg").innerHTML=T.length>60?`<i class="on" style="flex:${k}"></i><i style="flex:${n-k}"></i>`:T.map((t,i)=>`<i class="${i<k?"on":""}"></i>`).join("");
+}
+const meta=t=>[esc(t.p),t.d?(!t.done&&t.d<iso(new Date())?`<b>${dmy(t.d)}, gecikib</b>`:dmy(t.d)):""].filter(Boolean).join(" · ");
+function draw(){
+  const q=low($("q").value),R=T.filter(t=>(f==="all"||(f==="open"?!t.done:f==="done"?t.done:t.star))&&(!q||low(t.n+" "+t.p).includes(q)));
+  $("list").innerHTML=R.map(t=>`<li data-id="${esc(t.id)}" class="${t.done?"d":""}"><input type="checkbox" ${t.done?"checked":""} aria-label="Hazırdır: ${esc(t.n)}"><textarea class="n" rows="1" maxlength="200" aria-label="Tapşırığın adı">${esc(t.n)}</textarea><span class="m">${meta(t)}</span><button class="i s" aria-pressed="${!!t.star}" aria-label="Vacib">${star}</button><button class="i x" aria-label="Sil">${bin}</button></li>`).join("");
+  fit();$("none").hidden=R.length>0;$("none").textContent=T.length?"Uyğun tapşırıq yoxdur":"Yuxarıdan tapşırıq əlavə edin və ya Excel yükləyin";
+  document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));head();
+}
+const fit=()=>{if(!CSS.supports("field-sizing","content"))document.querySelectorAll("li .n").forEach(e=>{e.style.height="auto";e.style.height=e.scrollHeight+2+"px"})};addEventListener("resize",()=>fit());
+function toast(m,undo){const e=$("toast");e.innerHTML=`<span>${esc(m)}</span>`+(undo?"<button>Geri al</button>":"");e.hidden=false;if(undo)e.querySelector("button").onclick=()=>{undo();e.hidden=true};clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,undo?8000:4000)}
+function change(m,next){const old=T;T=next;save();draw();toast(m,()=>{T=old;save();draw()})}
+const of=e=>{const l=e.target.closest("li");return l&&T.find(t=>t.id===l.dataset.id)};
+$("list").addEventListener("change",e=>{const t=of(e);if(!t)return;
+  if(e.target.type==="checkbox"){t.done=e.target.checked;save();const l=e.target.closest("li");l.classList.toggle("d",t.done);l.querySelector(".m").innerHTML=meta(t);head();if(f==="open"||f==="done")setTimeout(draw,250)}
+  else{const v=e.target.value.replace(/\s+/g," ").trim();if(v){t.n=v;save()}else e.target.value=t.n}});
+$("list").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("n")){e.preventDefault();e.target.blur()}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button"),t=b&&of(e);if(!t)return;
+  if(b.classList.contains("s")){t.star=!t.star;save();b.setAttribute("aria-pressed",t.star);if(f==="star")draw()}else change("Tapşırıq silindi",T.filter(x=>x!==t))});
+$("add").onsubmit=e=>{e.preventDefault();const n=$("n").value.trim();if(!n)return;T=[mk(n,$("p").value.trim(),$("d").value),...T];save();e.target.reset();f="all";$("q").value="";draw();$("n").focus()};
+$("q").oninput=draw;document.querySelector(".f").onclick=e=>{if(e.target.dataset.f){f=e.target.dataset.f;draw()}};
+$("clr").onclick=()=>{const k=T.filter(t=>t.done).length;k?change(k+" tapşırıq silindi",T.filter(t=>!t.done)):toast("Hazır tapşırıq yoxdur")};
+// ---- Excel ----
+const yes=v=>v===true||["1","x","+","✓","bəli","beli","hə","hazır","hazir","true","yes","vacib"].includes(low(v));
+function day(v){if(v instanceof Date)return iso(new Date(+v+432e5));v=String(v??"").trim();const m=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(v);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:/^\d{4}-\d\d-\d\d/.test(v)?v.slice(0,10):""}
+async function load(file){
+  if(!window.XLSX)return toast("Excel modulu yüklənmədi, interneti yoxlayın");
+  try{
+    const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:"array",cellDates:true}),R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",blankrows:false});
+    const h=(R[0]||[]).map(low),ix=C.map(c=>h.indexOf(low(c))),has=ix[0]>=0,g=(r,i)=>has&&ix[i]>=0?r[ix[i]]:"";
+    const N=R.slice(has?1:0).map(r=>mk(String(has?r[ix[0]]:r[0]??"").trim().slice(0,200),String(g(r,1)).trim(),day(g(r,2)),yes(g(r,3)),yes(g(r,4)))).filter(t=>t.n);
+    if(!N.length)return toast("Faylda tapşırıq tapılmadı");f="all";$("q").value="";change(N.length+" tapşırıq yükləndi",[...N,...T]);
+  }catch(e){toast("Fayl oxunmadı, Excel faylı olduğunu yoxlayın")}
+}
+$("up").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=""};
+const dz=$("drop");addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("on")});addEventListener("dragleave",e=>{if(!e.relatedTarget)dz.classList.remove("on")});addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+const dl=window.claude?.use?Promise.resolve(claude.use("downloads")).catch(()=>null):null;dl?.then(d=>{if(!d)$("down").hidden=true});
+$("down").onclick=async()=>{
+  if(!window.XLSX)return toast("Excel modulu yüklənmədi, interneti yoxlayın");
+  const ws=XLSX.utils.aoa_to_sheet([C,...T.map(t=>[t.n,t.p,dmy(t.d),t.done?"Bəli":"",t.star?"Bəli":""])]);ws["!cols"]=[44,20,14,10,10].map(wch=>({wch}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Tapşırıqlar");
+  if(!dl)return XLSX.writeFile(wb,"tapsiriqlar.xlsx");
+  try{await (await dl)?.save({filename:"tapsiriqlar.xlsx",data:new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})})}catch(e){toast("Fayl saxlanmadı")}
+};
+const hot=window.claude?.hot,F=["n","p","d","q"];hot?.snapshot?.(()=>({f,v:F.map(i=>$(i).value)}));
+const go=d=>{if(d?.v){f=d.f;F.forEach((i,k)=>$(i).value=d.v[k])}draw()};hot?.ready?hot.ready(go):go(hot?.data);
+}
+</script></body></html>
